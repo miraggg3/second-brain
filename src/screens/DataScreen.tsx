@@ -2,7 +2,8 @@
 // on this device), import on another device, Obsidian export, wipe.
 
 import { useRef, useState } from "preact/hooks";
-import { data, replaceAll, update, wipeAll } from "../store";
+import { data, isPremium, replaceAll, update, wipeAll } from "../store";
+import { requirePremium } from "../premium";
 import {
   backupFileName, countMetrics, makeBackup, mergeData, parseBackup, replaceData, summarize, type Backup,
 } from "../backup";
@@ -20,6 +21,20 @@ import { finishedWorkouts } from "../domain";
 const backupBlob = () => new Blob([JSON.stringify(makeBackup(data.value))], { type: "application/json" });
 
 const markBackedUp = () => update("settings", (s) => ({ ...s, lastBackup: Date.now() }));
+
+// weekly backup file to the bot chat (Premium), see autobackup.ts
+function AutoBackupRow() {
+  const on = isPremium.value && data.value.settings.autoBackup !== false;
+  const toggle = () => {
+    if (!requirePremium(t("data.autoBackupPro"))) return;
+    update("settings", (s) => ({ ...s, autoBackup: s.autoBackup === false }));
+  };
+  return (
+    <Row icon="shield" color="linear-gradient(135deg,#14B8A6,#0EA5E9)" title={t("data.autoBackup")}
+      sub={isPremium.value ? t(on ? "data.autoBackupOn" : "data.autoBackupOff") : t("data.autoBackupPro")}
+      right={<span class={`switch ${on ? "on" : ""}`} role="switch" aria-checked={on} />} onClick={toggle} />
+  );
+}
 
 function errorText(e: unknown): string {
   if (e instanceof ApiError) {
@@ -180,6 +195,7 @@ export function DataScreen() {
       <div class="card list">
         <Row icon="copy" color="linear-gradient(135deg,#D97706,#C2410C)" title={t("data.copyAsText")}
           sub={t("data.copyAsTextSub")} onClick={copy} />
+        <AutoBackupRow />
       </div>
       {!serverOnline.value && (
         <p class="footnote">{t("data.noServer")}</p>

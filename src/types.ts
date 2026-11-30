@@ -63,6 +63,7 @@ export interface Settings {
   lastBackup: number; // 0 = never
   joined: number; // first launch on this device
   design?: number; // design version the settings were last migrated to
+  autoBackup?: boolean; // weekly backup file to the bot chat (Premium); undefined = on
   // tiles in "Тело" on the main screen, in order: "water" | "sleep" | "weight" |
   // "mood" | "t:<tracker id>"; none = all of them
   widgets?: string[];

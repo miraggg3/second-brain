@@ -4,6 +4,7 @@ import { data, loadAll, loaded } from "./store";
 import { closeOverlay, goTab, overlay, tab, type Tab } from "./nav";
 import { activeWorkout } from "./domain";
 import { refreshPremium } from "./premium";
+import { autoBackupIfDue } from "./autobackup";
 import { canUse, haptic, tg, tgUser } from "./telegram";
 import { Avatar, closeSheet, Icon, Sheet, sheet, Toast, type IconName } from "./ui";
 import { Today } from "./screens/Today";
@@ -64,7 +65,7 @@ export function App() {
     }
     loadAll().then(() => {
       if (activeWorkout(data.value.workouts)) tab.value = "gym";
-      refreshPremium();
+      refreshPremium().then(autoBackupIfDue); // weekly backup to the bot chat (Premium)
       initReminderSync();
     });
     // Telegram's back button follows overlays and the sheet

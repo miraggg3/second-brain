@@ -31,4 +31,6 @@ export default {
   "premium.statusLifetime": "Premium навсегда",
   "premium.statusUntil": "Premium до {date}",
   "premium.statusFree": "Бесплатная версия",
+  "premium.perkBackup": "Автокопия раз в неделю",
+  "premium.perkBackupNote": "Бот сам присылает файл — данные не потеряются",
 } satisfies Record<string, Entry>;

@@ -32,4 +32,6 @@ export default {
   "premium.statusLifetime": "Premium مدى الحياة",
   "premium.statusUntil": "Premium حتى {date}",
   "premium.statusFree": "النسخة المجانية",
+  "premium.perkBackup": "نسخة تلقائية أسبوعية",
+  "premium.perkBackupNote": "البوت يرسل الملف بنفسه، بياناتك في أمان",
 } satisfies Record<keyof typeof ru, Entry>;
