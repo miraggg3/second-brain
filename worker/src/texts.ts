@@ -42,6 +42,17 @@ interface Texts {
   reminderDone: string;
   reminderDoneText: string;
   reminderMarked: string;
+  teamChatConnected: string;   // {habit}
+  teamChatNotOwner: string;
+  teamChatNeedPremium: string;
+  teamChatGone: string;
+  teamSummary: string;         // {habit} {date}
+  teamSummaryFoot: string;     // {done} {total}
+  teamDoneBtn: string;
+  teamJoinBtn: string;
+  teamMarked: string;
+  teamAlready: string;
+  teamNotMember: string;
   reminderGone: string;
 }
 
@@ -51,6 +62,17 @@ const T: Record<Lang, Texts> = {
     reminderDone: "✅ Выполнено",
     reminderDoneText: "✅ {habit} — отмечено. Так держать!",
     reminderMarked: "Отмечено ✅",
+    teamChatConnected: "Готово 👥 Каждый вечер в 21:00 буду присылать сюда, кто сделал «{habit}», и серии участников.",
+    teamChatNotOwner: "Подключить чат может только тот, кто создал общую привычку.",
+    teamChatNeedPremium: "Бот в групповом чате — в Premium. Открой приложение → Профиль → Premium.",
+    teamChatGone: "Эта общая привычка больше не существует.",
+    teamSummary: "📊 {habit} · {date}",
+    teamSummaryFoot: "Сделали {done} из {total}",
+    teamDoneBtn: "✅ Сделал",
+    teamJoinBtn: "👥 Присоединиться",
+    teamMarked: "Отмечено ✅",
+    teamAlready: "Уже отмечено сегодня ✅",
+    teamNotMember: "Сначала присоединись к привычке — кнопка «Присоединиться».",
     reminderGone: "Это напоминание уже выключено",
     open: "🧠 Открыть",
     start:
@@ -91,6 +113,17 @@ const T: Record<Lang, Texts> = {
     reminderDone: "✅ Done",
     reminderDoneText: "✅ {habit} — done. Keep it up!",
     reminderMarked: "Marked ✅",
+    teamChatConnected: "Done 👥 Every evening at 9 pm I'll post here who did “{habit}” and everyone's streaks.",
+    teamChatNotOwner: "Only the person who created the shared habit can connect a chat.",
+    teamChatNeedPremium: "The bot in a group chat is in Premium. Open the app → Profile → Premium.",
+    teamChatGone: "This shared habit no longer exists.",
+    teamSummary: "📊 {habit} · {date}",
+    teamSummaryFoot: "Done: {done} of {total}",
+    teamDoneBtn: "✅ Done",
+    teamJoinBtn: "👥 Join",
+    teamMarked: "Marked ✅",
+    teamAlready: "Already marked today ✅",
+    teamNotMember: "Join the habit first — the “Join” button.",
     reminderGone: "This reminder is turned off",
     open: "🧠 Open",
     start:
@@ -131,6 +164,17 @@ const T: Record<Lang, Texts> = {
     reminderDone: "✅ Виконано",
     reminderDoneText: "✅ {habit} — позначено. Так тримати!",
     reminderMarked: "Позначено ✅",
+    teamChatConnected: "Готово 👥 Щовечора о 21:00 надсилатиму сюди, хто зробив «{habit}», і серії учасників.",
+    teamChatNotOwner: "Підключити чат може лише той, хто створив спільну звичку.",
+    teamChatNeedPremium: "Бот у груповому чаті — у Premium. Відкрий застосунок → Профіль → Premium.",
+    teamChatGone: "Цієї спільної звички більше не існує.",
+    teamSummary: "📊 {habit} · {date}",
+    teamSummaryFoot: "Зробили {done} з {total}",
+    teamDoneBtn: "✅ Зробив",
+    teamJoinBtn: "👥 Приєднатися",
+    teamMarked: "Позначено ✅",
+    teamAlready: "Уже позначено сьогодні ✅",
+    teamNotMember: "Спершу приєднайся до звички — кнопка «Приєднатися».",
     reminderGone: "Це нагадування вже вимкнено",
     open: "🧠 Відкрити",
     start:
@@ -171,6 +215,17 @@ const T: Record<Lang, Texts> = {
     reminderDone: "✅ تم",
     reminderDoneText: "✅ {habit} — تم التسجيل. واصل التقدّم!",
     reminderMarked: "تم التسجيل ✅",
+    teamChatConnected: "تم 👥 كل مساء في الساعة 9 سأنشر هنا من أنجز «{habit}» وسلاسل الجميع.",
+    teamChatNotOwner: "فقط من أنشأ العادة المشتركة يمكنه ربط محادثة.",
+    teamChatNeedPremium: "البوت في المحادثة الجماعية ضمن Premium. افتح التطبيق ← الملف الشخصي ← Premium.",
+    teamChatGone: "هذه العادة المشتركة لم تعد موجودة.",
+    teamSummary: "📊 {habit} · {date}",
+    teamSummaryFoot: "أنجزها {done} من {total}",
+    teamDoneBtn: "✅ أنجزت",
+    teamJoinBtn: "👥 انضم",
+    teamMarked: "تم التسجيل ✅",
+    teamAlready: "مسجّلة اليوم بالفعل ✅",
+    teamNotMember: "انضم إلى العادة أولًا — زر «انضم».",
     reminderGone: "هذا التذكير متوقّف",
     open: "🧠 فتح",
     start:

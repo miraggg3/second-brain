@@ -151,4 +151,6 @@ export default {
   "today.togetherNeedsBot": "ميزة «مع الأصدقاء» تعمل داخل Telegram",
   "today.togetherError": "لم ينجح ذلك، حاول مرة أخرى",
   "today.togetherGone": "هذه العادة المشتركة لم تعد موجودة",
+  "today.togetherChat": "محادثة جماعية",
+  "today.togetherChatPro": "البوت في المحادثة الجماعية ضمن Premium",
 } satisfies Record<keyof typeof ru, Entry>;

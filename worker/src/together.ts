@@ -8,9 +8,14 @@
 // Free: one own team with up to 3 members. Premium owner: any number of teams
 // with up to 50 members each. Joining someone else's team is always free.
 
+import { localNow, validTz } from "./reminders";
+import { isLang, langOf, texts, type Lang } from "./texts";
+
 export interface TogetherEnv {
   SQL: D1Database;
 }
+
+type Tg = <T = unknown>(method: string, body?: object) => Promise<T>;
 
 export interface Who {
   id: number;
@@ -182,6 +187,20 @@ export async function handleTogether(
     return ok({ ok: true });
   }
 
+  if (path === "/api/together/chat") {
+    // the owner is about to add the bot to a group chat: remember the time
+    // zone and language for the evening summary (Premium)
+    if (!teamId) return fail(400, "bad team");
+    const t = await env.SQL.prepare("SELECT owner_id FROM teams WHERE id = ?").bind(teamId).first<{ owner_id: number }>();
+    if (!t) return fail(404, "gone");
+    if (t.owner_id !== who.id) return fail(403, "owner");
+    if (!(await isPro(who.id))) return fail(402, "premium");
+    const tz = validTz(body.tz) ? body.tz : "UTC";
+    const lang = isLang(body.lang) ? body.lang : "ru";
+    await env.SQL.prepare("UPDATE teams SET tz = ?, lang = ? WHERE id = ?").bind(tz, lang, teamId).run();
+    return ok({ ok: true });
+  }
+
   if (path === "/api/together/leave") {
     if (!teamId) return fail(400, "bad team");
     await env.SQL.batch([
@@ -207,4 +226,115 @@ export async function checkinFromReminder(env: TogetherEnv, userId: number, habi
   await env.SQL.prepare(
     "INSERT OR IGNORE INTO checkins (team_id, user_id, day) SELECT team_id, user_id, ? FROM members WHERE user_id = ? AND habit_id = ?",
   ).bind(day, userId, habitId).run();
+}
+
+// ---------- bot in a group chat (Premium owner) ----------
+
+const SUMMARY_AT = 21 * 60; // 21:00 in the owner's time zone
+const LATE_LIMIT = 90;      // minutes: a summary missed by more (outage) waits for tomorrow
+
+interface ChatTeam { id: string; name: string; emoji: string; owner_id: number; chat_id: number; tz: string | null; lang: string | null; last_post: string | null }
+
+const teamLang = (t: { lang: string | null }): Lang => (isLang(t.lang) ? t.lang : "ru");
+
+async function summaryOf(env: TogetherEnv, t: ChatTeam, day: string): Promise<string> {
+  const x = texts(teamLang(t));
+  const members = (await env.SQL.prepare("SELECT user_id, name FROM members WHERE team_id = ? ORDER BY joined")
+    .bind(t.id).all<{ user_id: number; name: string }>()).results;
+  const since = new Date(Date.now() - STREAK_DAYS * 86_400_000).toISOString().slice(0, 10);
+  const checks = (await env.SQL.prepare("SELECT user_id, day FROM checkins WHERE team_id = ? AND day >= ?")
+    .bind(t.id, since).all<{ user_id: number; day: string }>()).results;
+  const rows = members.map((m) => {
+    const days = new Set(checks.filter((c) => c.user_id === m.user_id).map((c) => c.day));
+    return { name: m.name, done: days.has(day), streak: streakOf(days, day) };
+  }).sort((a, b) => Number(b.done) - Number(a.done) || b.streak - a.streak);
+  const date = new Date(`${day}T12:00:00Z`).toLocaleDateString(teamLang(t), { day: "numeric", month: "long", timeZone: "UTC" });
+  const habit = `${t.emoji ? t.emoji + " " : ""}${t.name}`;
+  return [
+    x.teamSummary.replace("{habit}", habit).replace("{date}", date),
+    "",
+    ...rows.map((r) => `${r.done ? "✅" : "⏳"} ${r.name}${r.streak ? ` · 🔥 ${r.streak}` : ""}`),
+    "",
+    x.teamSummaryFoot.replace("{done}", String(rows.filter((r) => r.done).length)).replace("{total}", String(rows.length)),
+  ].join("\n");
+}
+
+function summaryButtons(t: ChatTeam, bot: string) {
+  const x = texts(teamLang(t));
+  return {
+    inline_keyboard: [
+      [{ text: x.teamDoneBtn, callback_data: `team:${t.id}` }],
+      [{ text: x.teamJoinBtn, url: `https://t.me/${bot}?startapp=join_${t.id}` }],
+    ],
+  };
+}
+
+// "/start team_<id>" in a group: the bot was just added there by the owner
+export async function onTeamStart(
+  env: TogetherEnv, tg: Tg, chat: { id: number; type?: string }, from: Who & { language_code?: string },
+  param: string, isPro: (id: number) => Promise<boolean>,
+) {
+  const id = param.slice(5);
+  const t = TEAM_RE.test(id)
+    ? await env.SQL.prepare("SELECT id, name, emoji, owner_id, lang FROM teams WHERE id = ?").bind(id).first<{ id: string; name: string; emoji: string; owner_id: number; lang: string | null }>()
+    : null;
+  const x = texts(t ? teamLang(t) : langOf(from.language_code));
+  const say = (text: string) => tg("sendMessage", { chat_id: chat.id, text });
+  if (!t) return say(x.teamChatGone);
+  if (from.id !== t.owner_id) return say(x.teamChatNotOwner);
+  if (!(await isPro(from.id))) return say(x.teamChatNeedPremium);
+  await env.SQL.prepare("UPDATE teams SET chat_id = ? WHERE id = ?").bind(chat.id, id).run();
+  return say(x.teamChatConnected.replace("{habit}", `${t.emoji ? t.emoji + " " : ""}${t.name}`));
+}
+
+// cron: post the evening summary to connected chats
+export async function sendTeamSummaries(env: TogetherEnv, tg: Tg, bot: string, isPro: (id: number) => Promise<boolean>) {
+  const list = (await env.SQL.prepare(
+    "SELECT id, name, emoji, owner_id, chat_id, tz, lang, last_post FROM teams WHERE chat_id IS NOT NULL",
+  ).all<ChatTeam>()).results;
+  for (const t of list) {
+    const { day, minutes } = localNow(t.tz && validTz(t.tz) ? t.tz : "UTC");
+    if (t.last_post === day || minutes < SUMMARY_AT || minutes - SUMMARY_AT > LATE_LIMIT) continue;
+    // mark first: a failing chat must not be retried every 5 minutes
+    await env.SQL.prepare("UPDATE teams SET last_post = ? WHERE id = ?").bind(day, t.id).run();
+    if (!(await isPro(t.owner_id))) continue; // Premium ended: the chat stays quiet
+    try {
+      await tg("sendMessage", { chat_id: t.chat_id, text: await summaryOf(env, t, day), reply_markup: summaryButtons(t, bot) });
+    } catch (e) {
+      // the bot was removed from the chat: forget it
+      if (String((e as Error).message).match(/kicked|not found|not a member|chat not found/i)) {
+        await env.SQL.prepare("UPDATE teams SET chat_id = NULL WHERE id = ?").bind(t.id).run();
+      }
+      console.warn("team summary failed:", (e as Error).message);
+    }
+  }
+}
+
+interface TeamCallback {
+  id: string;
+  from: { id: number; first_name?: string; last_name?: string; language_code?: string };
+  data?: string;
+  message?: { chat: { id: number }; message_id: number };
+}
+
+// "✅ Done" under a summary in the group chat
+export async function onTeamCallback(env: TogetherEnv, tg: Tg, q: TeamCallback, bot: string) {
+  const id = q.data?.slice(5) ?? "";
+  const t = TEAM_RE.test(id)
+    ? await env.SQL.prepare("SELECT id, name, emoji, owner_id, chat_id, tz, lang, last_post FROM teams WHERE id = ?").bind(id).first<ChatTeam>()
+    : null;
+  const x = texts(t ? teamLang(t) : langOf(q.from.language_code));
+  const answer = (text: string, alert = false) => tg("answerCallbackQuery", { callback_query_id: q.id, text, show_alert: alert });
+  if (!t) return answer(x.teamChatGone, true);
+  if (!(await isMember(env, id, q.from.id))) return answer(x.teamNotMember, true);
+  const day = localNow(t.tz && validTz(t.tz) ? t.tz : "UTC").day;
+  const res = await env.SQL.prepare("INSERT OR IGNORE INTO checkins (team_id, user_id, day) VALUES (?, ?, ?)")
+    .bind(id, q.from.id, day).run();
+  await answer(res.meta.changes ? x.teamMarked : x.teamAlready);
+  if (q.message && res.meta.changes) {
+    await tg("editMessageText", {
+      chat_id: q.message.chat.id, message_id: q.message.message_id,
+      text: await summaryOf(env, t, day), reply_markup: summaryButtons(t, bot),
+    }).catch(() => undefined);
+  }
 }

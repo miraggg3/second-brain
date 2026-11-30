@@ -122,4 +122,6 @@ export default {
   "today.togetherNeedsBot": "Вместе с друзьями работает внутри Telegram",
   "today.togetherError": "Не получилось, попробуй ещё раз",
   "today.togetherGone": "Эта общая привычка больше не существует",
+  "today.togetherChat": "Групповой чат",
+  "today.togetherChatPro": "Бот в групповом чате — в Premium",
 } satisfies Record<string, Entry>;

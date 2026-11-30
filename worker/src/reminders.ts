@@ -33,7 +33,7 @@ interface Row {
   done_day: string | null;
 }
 
-function validTz(tz: unknown): tz is string {
+export function validTz(tz: unknown): tz is string {
   if (typeof tz !== "string" || tz.length > 64) return false;
   try {
     new Intl.DateTimeFormat("en-US", { timeZone: tz });
@@ -44,7 +44,7 @@ function validTz(tz: unknown): tz is string {
 }
 
 // local "YYYY-MM-DD" and minutes since midnight in a time zone
-function localNow(tz: string, now = new Date()): { day: string; minutes: number } {
+export function localNow(tz: string, now = new Date()): { day: string; minutes: number } {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
   }).formatToParts(now);
