@@ -20,6 +20,7 @@ import { moveById, moveKey, useHold, type MenuItem } from "../gestures";
 import { shareImageItem } from "../share";
 import { startWorkout } from "./Gym";
 import { reportHabitDone } from "../reminders";
+import { inviteFriends, leaveTeam, reportTeamDone, showTeam, teamById } from "../together";
 import { serverOnline } from "../api";
 import { FEELINGS, feelingEmoji, feelingLabel } from "../feelings";
 
@@ -76,6 +77,7 @@ function toggleHabit(id: string, day = dayKey()) {
     const now = !done[day];
     if (now) { done[day] = true; hapticOk(); } else delete done[day];
     reportHabitDone(h, day, now);
+    reportTeamDone(h, day, now);
     return { ...h, done };
   }));
 }
@@ -120,6 +122,7 @@ async function editHabit(h: Habit) {
 
 async function deleteHabit(h: Habit) {
   if (!(await confirmAsk(t("today.deleteHabitConfirm", { name: h.name })))) return;
+  if (h.team) await leaveTeam(h, false);
   update("habits", (hs) => hs.filter((x) => x.id !== h.id));
 }
 
@@ -136,6 +139,12 @@ function HabitRow({ h }: { h: Habit }) {
       },
       { label: h.remind ? t("today.reminderAt", { time: h.remind }) : t("today.reminder"), icon: "bell", run: () => setReminder(h) },
       ...(h.remind ? [{ label: t("today.reminderOff"), icon: "bellOff" as const, run: () => removeReminder(h) }] : []),
+      ...(h.team
+        ? [
+          { label: t("today.togetherInviteMore"), icon: "share" as const, run: () => void inviteFriends(h) },
+          { label: t("today.togetherLeave"), icon: "close" as const, danger: true, run: () => void leaveTeam(h) },
+        ]
+        : [{ label: t("today.together"), icon: "profile" as const, run: () => void inviteFriends(h) }]),
       { label: t("common.edit"), icon: "edit", run: () => editHabit(h) },
       { label: t("common.delete"), icon: "trash", danger: true, run: () => deleteHabit(h) },
     ],
@@ -151,8 +160,28 @@ function HabitRow({ h }: { h: Habit }) {
           {h.remind && <span class="habit-bell"><Icon name="bell" size={12} /> {h.remind}</span>}
         </small>
       </span>
+      {h.team && <TeamFaces h={h} />}
       <button class="check" aria-label={done ? t("today.uncheck") : t("today.check")} onClick={() => toggleHabit(h.id)}><Icon name="check" size={18} stroke={3} /></button>
     </div>
+  );
+}
+
+// friends in a shared habit: faces (a check on whoever did it today) and "2/3"
+function TeamFaces({ h }: { h: Habit }) {
+  const team = teamById(h.team);
+  const friends = team?.members.filter((m) => !m.me) ?? [];
+  const doneCount = team?.members.filter((m) => m.doneToday).length ?? 0;
+  return (
+    <button class="team-faces" aria-label={t("today.togetherMembers")}
+      onClick={(e) => { e.stopPropagation(); if (team) showTeam(h); else void inviteFriends(h); }}>
+      {friends.slice(0, 3).map((m) => (
+        <span key={m.id} class={`team-face ${m.doneToday ? "done" : ""}`}>
+          <Avatar name={m.name} photo={m.photo} seed={m.id} size={24} />
+        </span>
+      ))}
+      {!friends.length && <span class="team-face wait"><Icon name="profile" size={14} /></span>}
+      {team && <small>{doneCount}/{team.members.length}</small>}
+    </button>
   );
 }
 
@@ -663,6 +692,9 @@ export function Today() {
         {d.habits.map((h) => <HabitRow key={h.id} h={h} />)}
         {!d.habits.length && <Empty icon="flame">{t("today.habitsEmpty")}</Empty>}
         <button class="add-row" onClick={addHabit}><Icon name="plus" size={18} /> {t("today.newHabit")}</button>
+        {d.habits.length > 0 && !d.habits.some((h) => h.team) && (
+          <p class="together-hint">👥 {t("today.togetherHint")}</p>
+        )}
       </Card>
 
       <BodyWidgets />

@@ -8,6 +8,7 @@
 // - POST /api/share      prepared message with an "Открыть" button for WebApp.shareMessage
 // - POST /api/share-photo the same with a picture of a card (kept one day in KV)
 // - POST /api/story-image picture for WebApp.shareToStory (public URL, one day)
+// - POST /api/together/* shared habits with friends ("Вместе"), see together.ts
 // - GET  /img/<id>.jpg   that picture, for Telegram
 // - GET  /dl/<token>/... serves that file once, then forgets it (kept at most 5 minutes)
 // - POST /bot            Telegram webhook (payments, /start, /paysupport, /terms, /refund)
@@ -18,6 +19,7 @@
 // picture of a card the user chose to share.
 
 import { LANGS, langOf, texts, type Lang } from "./texts";
+import { handleTogether } from "./together";
 import { markFromApp, onReminderCallback, sendDueReminders, syncReminders, takeMarks } from "./reminders";
 
 export interface Env {
@@ -67,7 +69,7 @@ function putUser(env: Env, id: number | string, u: UserRecord) {
 
 // ---------- Telegram ----------
 
-interface TgUser { id: number; first_name?: string; language_code?: string }
+interface TgUser { id: number; first_name?: string; last_name?: string; photo_url?: string; language_code?: string }
 
 class TgError extends Error {
   code: number;
@@ -187,6 +189,15 @@ async function handleApi(req: Request, env: Env, path: string, origin: string): 
   const user = await verifyInitData(body.initData, env.BOT_TOKEN);
   if (!user) return json(401, { error: "bad initData" });
   const lang = langOf(user.language_code, body.lang);
+
+  if (path.startsWith("/api/together/")) {
+    const isPro = async (id: number) => {
+      const u = await getUser(env, id);
+      return u.lifetime || u.until > Date.now();
+    };
+    const res = await handleTogether(env, path, user, body, isPro);
+    if (res) return json(res.status, res.body);
+  }
 
   if (path === "/api/me") {
     const u = await getUser(env, user.id);

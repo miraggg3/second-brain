@@ -33,7 +33,7 @@ export interface TgWebAppUser {
 
 export interface TgWebApp {
   initData: string;
-  initDataUnsafe: { user?: TgWebAppUser };
+  initDataUnsafe: { user?: TgWebAppUser; start_param?: string };
   version: string;
   platform: string;
   colorScheme: "light" | "dark";
