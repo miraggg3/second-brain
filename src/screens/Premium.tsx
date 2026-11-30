@@ -14,6 +14,7 @@ const perks = (): [IconName, string, string][] => [
   ["flame", t("premium.perkHabits"), t("premium.perkHabitsNote", { n: FREE_HABITS })],
   ["shield", t("premium.perkBackup"), t("premium.perkBackupNote")],
   ["profile", t("premium.perkTogether"), t("premium.perkTogetherNote")],
+  ["sparkle", t("premium.perkReview"), t("premium.perkReviewNote")],
   ["trophy", t("premium.perkRecords"), t("premium.perkRecordsNote")],
   ["heart", t("premium.perkSupport"), t("premium.perkSupportNote")],
 ];

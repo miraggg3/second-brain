@@ -35,4 +35,6 @@ export default {
   "premium.perkBackupNote": "Бот сам присылает файл — данные не потеряются",
   "premium.perkTogether": "Вместе без ограничений",
   "premium.perkTogetherNote": "Общие привычки до 50 человек и бот в групповом чате",
+  "premium.perkReview": "ИИ-разбор недели",
+  "premium.perkReviewNote": "Что получилось, что подтянуть и совет на неделю",
 } satisfies Record<string, Entry>;

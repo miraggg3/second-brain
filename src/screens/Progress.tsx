@@ -9,9 +9,11 @@ import { shareImageItem } from "../share";
 import { exerciseHistory, finishedWorkouts, habitStreak } from "../domain";
 import { dayKey, lastDays, num, shortDay } from "../utils";
 import { BarChart, Heatmap, LineChart, type Point } from "../charts";
-import { Card, Empty, Icon, PageHead, Ring, Segmented } from "../ui";
+import { Card, Empty, Icon, PageHead, Ring, Segmented, toast } from "../ui";
 import { openOverlay } from "../nav";
 import { t } from "../i18n";
+import { hasWeekData, loadReview, review, reviewLoading } from "../review";
+import { requirePremium } from "../premium";
 
 type Seg = "body" | "habits" | "gym";
 const seg = signal<Seg>("body");
@@ -125,10 +127,41 @@ function Gym() {
   );
 }
 
+// Weekly review by AI (Premium), see review.ts
+function ReviewCard() {
+  const r = review.value;
+  const get = async () => {
+    if (!requirePremium(t("progress.reviewPro"))) return;
+    if (!hasWeekData()) return toast(t("progress.reviewEmpty"));
+    const res = await loadReview();
+    if (res === "premium") requirePremium(t("progress.reviewPro"));
+    else if (res === "offline") toast(t("premium.serverOffline"));
+    else if (res === "error") toast(t("progress.reviewError"));
+  };
+  return (
+    <Card title={t("progress.review")} icon="sparkle" class="review-card">
+      {r ? (
+        <>
+          <p class="review-text">{r.text}</p>
+          <small class="muted">{t("progress.reviewTomorrow")}</small>
+        </>
+      ) : (
+        <>
+          <p class="muted small">{t("progress.reviewNote")}</p>
+          <button class="btn block" disabled={reviewLoading.value} onClick={get}>
+            {reviewLoading.value ? t("progress.reviewLoading") : <>{t("progress.reviewGet")}{!isPremium.value && <span class="badge-pro">PRO</span>}</>}
+          </button>
+        </>
+      )}
+    </Card>
+  );
+}
+
 export function Progress() {
   return (
     <>
       <PageHead title={t("progress.title")} sub={t("progress.sub")} />
+      <ReviewCard />
       <Segmented value={seg.value} onChange={(v) => (seg.value = v)}
         options={[{ id: "body", label: t("progress.segBody") }, { id: "habits", label: t("progress.segHabits") }, { id: "gym", label: t("tab.gym") }]} />
       {seg.value === "body" && <Body />}

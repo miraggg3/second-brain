@@ -14,6 +14,8 @@
   "d1_databases": [
     { "binding": "SQL", "database_name": "second-brain", "database_id": "62e3c758-9040-4fc9-90ce-5ac8f32841cd", "migrations_dir": "migrations" }
   ],
+  // weekly review for Premium (Cloudflare Workers AI, free daily allowance)
+  "ai": { "binding": "AI" },
   // every 5 minutes: send the reminders that are due
   "triggers": { "crons": ["*/5 * * * *"] },
   "vars": {

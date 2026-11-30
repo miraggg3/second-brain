@@ -36,4 +36,6 @@ export default {
   "premium.perkBackupNote": "البوت يرسل الملف بنفسه، بياناتك في أمان",
   "premium.perkTogether": "معًا بلا حدود",
   "premium.perkTogetherNote": "عادات مشتركة حتى 50 شخصًا والبوت في المحادثة الجماعية",
+  "premium.perkReview": "مراجعة أسبوعية بالذكاء الاصطناعي",
+  "premium.perkReviewNote": "ما نجح، وما يحتاج تحسينًا، ونصيحة للأسبوع",
 } satisfies Record<keyof typeof ru, Entry>;
