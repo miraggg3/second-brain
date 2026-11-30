@@ -123,4 +123,6 @@ export default {
   "today.togetherNeedsBot": "Together with friends works inside Telegram",
   "today.togetherError": "That didn't work, try again",
   "today.togetherGone": "This shared habit no longer exists",
+  "today.togetherChat": "Group chat",
+  "today.togetherChatPro": "The bot in a group chat is in Premium",
 } satisfies Record<keyof typeof ru, Entry>;

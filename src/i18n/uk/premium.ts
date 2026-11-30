@@ -34,4 +34,6 @@ export default {
   "premium.statusFree": "Безкоштовна версія",
   "premium.perkBackup": "Автокопія щотижня",
   "premium.perkBackupNote": "Бот сам надсилає файл — дані не загубляться",
+  "premium.perkTogether": "Разом без обмежень",
+  "premium.perkTogetherNote": "Спільні звички до 50 людей і бот у груповому чаті",
 } satisfies Record<keyof typeof ru, Entry>;

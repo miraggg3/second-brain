@@ -33,4 +33,6 @@ export default {
   "premium.statusFree": "Бесплатная версия",
   "premium.perkBackup": "Автокопия раз в неделю",
   "premium.perkBackupNote": "Бот сам присылает файл — данные не потеряются",
+  "premium.perkTogether": "Вместе без ограничений",
+  "premium.perkTogetherNote": "Общие привычки до 50 человек и бот в групповом чате",
 } satisfies Record<string, Entry>;

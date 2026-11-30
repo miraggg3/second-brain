@@ -12,11 +12,11 @@
 import { signal } from "@preact/signals";
 import { api, ApiError, serverOnline } from "./api";
 import { data, update } from "./store";
-import { confirmAsk, hapticOk, inTelegram, tg } from "./telegram";
+import { confirmAsk, hapticOk, inTelegram, tg, tgUser } from "./telegram";
 import { toast } from "./ui";
 import { requirePremium } from "./premium";
 import { dayKey, newId } from "./utils";
-import { t } from "./i18n";
+import { lang, t } from "./i18n";
 import type { Habit } from "./types";
 
 export interface TeamMember {
@@ -147,6 +147,22 @@ export async function handleInvite() {
   void refreshTeams();
 }
 
+// Bot in a group chat (Premium): every evening it posts who did the habit,
+// with "✅ Done" and "👥 Join" buttons. Telegram asks which group to add it to.
+export async function connectChat(h: Habit) {
+  if (!h.team || !ready()) return toast(t("today.togetherNeedsBot"));
+  if (!requirePremium(t("today.togetherChatPro"))) return;
+  try {
+    await api("/api/together/chat", {
+      id: h.team, tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC", lang: lang.value,
+    });
+  } catch (e) {
+    if (e instanceof ApiError && e.message === "premium") return void requirePremium(t("today.togetherChatPro"));
+    return toast(t("today.togetherError"));
+  }
+  tg!.openTelegramLink(`https://t.me/${BOT}?startgroup=team_${h.team}`);
+}
+
 // Who is in it: a short native popup.
 export function showTeam(h: Habit) {
   const team = teamById(h.team);
@@ -158,8 +174,16 @@ export function showTeam(h: Habit) {
     tg.showPopup({
       title: `${h.emoji || "✨"} ${h.name}`.slice(0, 64),
       message,
-      buttons: [{ id: "invite", type: "default", text: t("today.togetherInviteMore") }, { type: "close" }],
-    }, (id) => { if (id === "invite") void inviteFriends(h); });
+      buttons: [
+        { id: "invite", type: "default", text: t("today.togetherInviteMore") },
+        // only the creator can connect a group chat
+        ...(team.ownerId === tgUser?.id ? [{ id: "chat", type: "default" as const, text: t("today.togetherChat") }] : []),
+        { type: "close" },
+      ],
+    }, (id) => {
+      if (id === "invite") void inviteFriends(h);
+      if (id === "chat") void connectChat(h);
+    });
   } else {
     toast(message);
   }

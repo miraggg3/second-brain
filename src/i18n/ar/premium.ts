@@ -34,4 +34,6 @@ export default {
   "premium.statusFree": "النسخة المجانية",
   "premium.perkBackup": "نسخة تلقائية أسبوعية",
   "premium.perkBackupNote": "البوت يرسل الملف بنفسه، بياناتك في أمان",
+  "premium.perkTogether": "معًا بلا حدود",
+  "premium.perkTogetherNote": "عادات مشتركة حتى 50 شخصًا والبوت في المحادثة الجماعية",
 } satisfies Record<keyof typeof ru, Entry>;

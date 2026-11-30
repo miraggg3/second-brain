@@ -34,4 +34,6 @@ export default {
   "premium.statusFree": "Free version",
   "premium.perkBackup": "Weekly auto backup",
   "premium.perkBackupNote": "The bot sends the file itself, your data is safe",
+  "premium.perkTogether": "Together without limits",
+  "premium.perkTogetherNote": "Shared habits up to 50 people and the bot in a group chat",
 } satisfies Record<keyof typeof ru, Entry>;

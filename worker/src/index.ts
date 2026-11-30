@@ -19,7 +19,7 @@
 // picture of a card the user chose to share.
 
 import { LANGS, langOf, texts, type Lang } from "./texts";
-import { handleTogether } from "./together";
+import { handleTogether, onTeamCallback, onTeamStart, sendTeamSummaries } from "./together";
 import { markFromApp, onReminderCallback, sendDueReminders, syncReminders, takeMarks } from "./reminders";
 
 export interface Env {
@@ -191,11 +191,7 @@ async function handleApi(req: Request, env: Env, path: string, origin: string): 
   const lang = langOf(user.language_code, body.lang);
 
   if (path.startsWith("/api/together/")) {
-    const isPro = async (id: number) => {
-      const u = await getUser(env, id);
-      return u.lifetime || u.until > Date.now();
-    };
-    const res = await handleTogether(env, path, user, body, isPro);
+    const res = await handleTogether(env, path, user, body, isProUser(env));
     if (res) return json(res.status, res.body);
   }
 
@@ -339,10 +335,19 @@ async function handleImage(env: Env, path: string): Promise<Response> {
 
 // t.me link that opens the bot's main Mini App; username asked once per worker instance
 let botUsername: string | null = null;
-async function appLink(env: Env): Promise<string> {
+async function botName(env: Env): Promise<string> {
   botUsername ??= (await tg<{ username: string }>(env, "getMe")).username;
-  return `https://t.me/${botUsername}?startapp`;
+  return botUsername;
 }
+async function appLink(env: Env): Promise<string> {
+  return `https://t.me/${await botName(env)}?startapp`;
+}
+
+// Premium right now (server's own records)
+const isProUser = (env: Env) => async (id: number) => {
+  const u = await getUser(env, id);
+  return u.lifetime || u.until > Date.now();
+};
 
 async function handleDownload(env: Env, path: string, acceptLanguage: string): Promise<Response> {
   const [, , token, name] = path.split("/");
@@ -381,7 +386,7 @@ interface SuccessfulPayment {
   is_recurring?: boolean;
   is_first_recurring?: boolean;
 }
-interface Message { chat: { id: number }; from?: TgUser; text?: string; successful_payment?: SuccessfulPayment }
+interface Message { chat: { id: number; type?: string }; from?: TgUser; text?: string; successful_payment?: SuccessfulPayment }
 interface Update {
   message?: Message;
   callback_query?: Parameters<typeof onReminderCallback>[2];
@@ -389,7 +394,13 @@ interface Update {
 }
 
 async function onUpdate(env: Env, u: Update) {
-  if (u.callback_query) return onReminderCallback(env, (m, b) => tg(env, m, b), u.callback_query);
+  if (u.callback_query) {
+    // "✅ Done" under a shared habit's summary in a group chat
+    if (u.callback_query.data?.startsWith("team:")) {
+      return onTeamCallback(env, (m, b) => tg(env, m, b), u.callback_query, await botName(env));
+    }
+    return onReminderCallback(env, (m, b) => tg(env, m, b), u.callback_query);
+  }
   const q = u.pre_checkout_query;
   if (q) {
     const [planId, uid] = q.invoice_payload.split(":");
@@ -432,6 +443,11 @@ async function onUpdate(env: Env, u: Update) {
   const name = cmd.split("@")[0];
   const lang = langOf(m.from?.language_code);
   const x = texts(lang);
+  // the owner added the bot to a group from the app: t.me/<bot>?startgroup=team_<id>
+  if (name === "/start" && args[0]?.startsWith("team_") && m.from && m.chat.type !== "private") {
+    await onTeamStart(env, (mm, b) => tg(env, mm, b), m.chat, m.from, args[0], isProUser(env));
+    return;
+  }
   if (name === "/start") {
     await tg(env, "sendMessage", { chat_id: m.chat.id, text: x.start, ...openButton(env, lang) });
     // the menu button in this chat speaks the user's language too
@@ -525,7 +541,10 @@ export default {
   },
 
   // cron (wrangler.jsonc → triggers): every 5 minutes, send due habit reminders
+// and the evening summaries of shared habits in group chats
   async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext) {
     ctx.waitUntil(sendDueReminders(env, (m, b) => tg(env, m, b)));
+    // evening summaries of shared habits in group chats (Premium)
+    ctx.waitUntil(botName(env).then((bot) => sendTeamSummaries(env, (m, b) => tg(env, m, b), bot, isProUser(env))));
   },
 } satisfies ExportedHandler<Env>;
