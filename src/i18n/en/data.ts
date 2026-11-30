@@ -68,4 +68,9 @@ export default {
   "data.sumTrackers": { one: "{n} tracker", other: "{n} trackers" },
   "data.sumMetrics": { one: "{n} measurement", other: "{n} measurements" },
   "data.sumEmpty": "empty",
+  "data.autoBackup": "Auto backup to chat",
+  "data.autoBackupOn": "the bot sends a backup file once a week",
+  "data.autoBackupOff": "off",
+  "data.autoBackupPro": "Weekly auto backup is in Premium",
+  "data.autoBackupCaption": "🗂 Auto backup from {date}. Keep this file to restore everything: Profile → Data transfer → Import.",
 } satisfies Record<keyof typeof ru, Entry>;

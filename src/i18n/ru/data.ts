@@ -70,4 +70,9 @@ export default {
     one: "{n} запись показателей", few: "{n} записи показателей", many: "{n} записей показателей", other: "{n} записи показателей",
   },
   "data.sumEmpty": "пусто",
+  "data.autoBackup": "Автокопия в чат",
+  "data.autoBackupOn": "раз в неделю бот присылает файл с копией",
+  "data.autoBackupOff": "выключено",
+  "data.autoBackupPro": "Автокопия раз в неделю — в Premium",
+  "data.autoBackupCaption": "🗂 Автокопия от {date}. Сохрани файл — по нему всё восстановится: Профиль → Перенос данных → Импорт.",
 } satisfies Record<string, Entry>;

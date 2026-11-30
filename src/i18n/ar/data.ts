@@ -78,4 +78,9 @@ export default {
     zero: "{n} قياس", one: "قياس واحد", two: "قياسان", few: "{n} قياسات", many: "{n} قياسًا", other: "{n} قياس",
   },
   "data.sumEmpty": "فارغ",
+  "data.autoBackup": "نسخة تلقائية إلى المحادثة",
+  "data.autoBackupOn": "يرسل البوت ملف النسخة مرة كل أسبوع",
+  "data.autoBackupOff": "متوقفة",
+  "data.autoBackupPro": "النسخة الأسبوعية التلقائية ضمن Premium",
+  "data.autoBackupCaption": "🗂 نسخة تلقائية بتاريخ {date}. احتفظ بهذا الملف لاستعادة كل شيء: الملف الشخصي ← نقل البيانات ← استيراد.",
 } satisfies Record<keyof typeof ru, Entry>;

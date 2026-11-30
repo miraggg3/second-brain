@@ -32,4 +32,6 @@ export default {
   "premium.statusLifetime": "Lifetime Premium",
   "premium.statusUntil": "Premium until {date}",
   "premium.statusFree": "Free version",
+  "premium.perkBackup": "Weekly auto backup",
+  "premium.perkBackupNote": "The bot sends the file itself, your data is safe",
 } satisfies Record<keyof typeof ru, Entry>;
