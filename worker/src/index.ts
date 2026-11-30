@@ -9,6 +9,7 @@
 // - POST /api/share-photo the same with a picture of a card (kept one day in KV)
 // - POST /api/story-image picture for WebApp.shareToStory (public URL, one day)
 // - POST /api/together/* shared habits with friends ("Вместе"), see together.ts
+// - POST /api/review     weekly review by Workers AI (Premium), see review.ts
 // - GET  /img/<id>.jpg   that picture, for Telegram
 // - GET  /dl/<token>/... serves that file once, then forgets it (kept at most 5 minutes)
 // - POST /bot            Telegram webhook (payments, /start, /paysupport, /terms, /refund)
@@ -20,11 +21,13 @@
 
 import { LANGS, langOf, texts, type Lang } from "./texts";
 import { handleTogether, onTeamCallback, onTeamStart, sendTeamSummaries } from "./together";
+import { weeklyReview } from "./review";
 import { markFromApp, onReminderCallback, sendDueReminders, syncReminders, takeMarks } from "./reminders";
 
 export interface Env {
   DB: KVNamespace;
   SQL: D1Database;
+  AI: Ai;
   BOT_TOKEN: string;
   WEBHOOK_SECRET: string;
   WEBAPP_URL: string;
@@ -189,6 +192,13 @@ async function handleApi(req: Request, env: Env, path: string, origin: string): 
   const user = await verifyInitData(body.initData, env.BOT_TOKEN);
   if (!user) return json(401, { error: "bad initData" });
   const lang = langOf(user.language_code, body.lang);
+
+  if (path === "/api/review") {
+    // weekly review by AI (Premium)
+    if (!(await isProUser(env)(user.id))) return json(402, { error: "premium" });
+    const res = await weeklyReview(env, user.id, lang, body);
+    return json(res.status, res.body);
+  }
 
   if (path.startsWith("/api/together/")) {
     const res = await handleTogether(env, path, user, body, isProUser(env));

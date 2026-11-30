@@ -30,4 +30,12 @@ export default {
   "progress.chartNeed2": "يلزم تسجيلان على الأقل لرسم المخطط",
   "progress.chartEmpty": "لا توجد تسجيلات لهذه الفترة بعد",
   "progress.avg": "في المتوسط",
+  "progress.review": "مراجعة الأسبوع",
+  "progress.reviewNote": "يراجع الذكاء الاصطناعي أسبوعك: ما نجح، وما يحتاج تحسينًا، ونصيحة واحدة. تُرسل المجاميع فقط، دون الملاحظات.",
+  "progress.reviewGet": "احصل على المراجعة",
+  "progress.reviewLoading": "أفكر…",
+  "progress.reviewPro": "مراجعة الأسبوع ضمن Premium",
+  "progress.reviewError": "لم ينجح ذلك، حاول بعد قليل",
+  "progress.reviewEmpty": "البيانات قليلة بعد: سجّل عاداتك أو قياساتك لبضعة أيام",
+  "progress.reviewTomorrow": "مراجعة جديدة غدًا",
 } satisfies Record<keyof typeof ru, Entry>;

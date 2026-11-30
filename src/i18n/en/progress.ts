@@ -27,4 +27,12 @@ export default {
   "progress.chartNeed2": "Add at least 2 entries to see a chart",
   "progress.chartEmpty": "No entries for this period yet",
   "progress.avg": "on average",
+  "progress.review": "Weekly review",
+  "progress.reviewNote": "AI looks at your week: what went well, what to improve and one tip. Only totals are sent, no notes.",
+  "progress.reviewGet": "Get the review",
+  "progress.reviewLoading": "Thinking…",
+  "progress.reviewPro": "The weekly review is in Premium",
+  "progress.reviewError": "That didn't work, try a bit later",
+  "progress.reviewEmpty": "Not enough data yet: check habits or log a few days",
+  "progress.reviewTomorrow": "A new review tomorrow",
 } satisfies Record<keyof typeof ru, Entry>;

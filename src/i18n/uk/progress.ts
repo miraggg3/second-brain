@@ -27,4 +27,12 @@ export default {
   "progress.chartNeed2": "Потрібно щонайменше 2 записи, щоб побудувати графік",
   "progress.chartEmpty": "Поки немає записів за цей період",
   "progress.avg": "у середньому",
+  "progress.review": "Розбір тижня",
+  "progress.reviewNote": "ШІ подивиться на твій тиждень: що вдалося, що підтягнути й одна порада. Надсилаються лише підсумки, без нотаток.",
+  "progress.reviewGet": "Отримати розбір",
+  "progress.reviewLoading": "Думаю…",
+  "progress.reviewPro": "Розбір тижня — у Premium",
+  "progress.reviewError": "Не вийшло, спробуй трохи пізніше",
+  "progress.reviewEmpty": "Поки замало даних: познач звички або внеси показники за кілька днів",
+  "progress.reviewTomorrow": "Новий розбір — завтра",
 } satisfies Record<keyof typeof ru, Entry>;

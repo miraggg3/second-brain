@@ -36,4 +36,6 @@ export default {
   "premium.perkBackupNote": "The bot sends the file itself, your data is safe",
   "premium.perkTogether": "Together without limits",
   "premium.perkTogetherNote": "Shared habits up to 50 people and the bot in a group chat",
+  "premium.perkReview": "AI weekly review",
+  "premium.perkReviewNote": "What went well, what to improve and a tip for the week",
 } satisfies Record<keyof typeof ru, Entry>;

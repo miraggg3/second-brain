@@ -26,4 +26,12 @@ export default {
   "progress.chartNeed2": "Нужно хотя бы 2 записи, чтобы построить график",
   "progress.chartEmpty": "Пока нет записей за этот период",
   "progress.avg": "в среднем",
+  "progress.review": "Разбор недели",
+  "progress.reviewNote": "ИИ посмотрит на твою неделю: что получилось, что подтянуть и один совет. Отправляются только итоги, без заметок.",
+  "progress.reviewGet": "Получить разбор",
+  "progress.reviewLoading": "Думаю…",
+  "progress.reviewPro": "Разбор недели — в Premium",
+  "progress.reviewError": "Не получилось, попробуй чуть позже",
+  "progress.reviewEmpty": "Пока мало данных: отметь привычки или внеси показатели за пару дней",
+  "progress.reviewTomorrow": "Новый разбор — завтра",
 } satisfies Record<string, Entry>;
