@@ -39,6 +39,7 @@ export interface Habit {
   created: number;
   done: Record<string, true>; // "2026-11-24" -> true
   remind?: string; // "HH:MM": the bot reminds at this local time
+  team?: string; // shared with friends ("Вместе"): team id on the server
 }
 
 export type MetricKind = "water" | "sleep" | "mood" | "weight";

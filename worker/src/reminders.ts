@@ -7,6 +7,7 @@
 // next open; a habit already done in the app is not reminded that day.
 
 import { isLang, langOf, texts, type Lang } from "./texts";
+import { checkinFromReminder } from "./together";
 
 export interface ReminderEnv {
   SQL: D1Database;
@@ -177,6 +178,8 @@ export async function onReminderCallback(env: ReminderEnv, tg: Tg, q: CallbackQu
     env.SQL.prepare("INSERT OR IGNORE INTO marks (user_id, habit_id, day) VALUES (?, ?, ?)").bind(q.from.id, habitId, day),
     env.SQL.prepare("UPDATE reminders SET done_day = ? WHERE user_id = ? AND habit_id = ?").bind(day, q.from.id, habitId),
   ]);
+  // a shared habit ("Вместе"): friends see it at once
+  await checkinFromReminder(env, q.from.id, habitId, day).catch(() => undefined);
   await tg("answerCallbackQuery", { callback_query_id: q.id, text: x.reminderMarked });
   if (q.message) {
     await tg("editMessageText", {
